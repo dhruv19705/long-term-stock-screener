@@ -5,6 +5,7 @@ from typing import Any, Dict, Optional
 from screener.config_loader import load_settings, nifty50_tickers, sector_focus_for_ticker
 from screener.models import ScoreResult, StockMetrics
 from screener.scoring.quality_grade import assign_quality_fields
+from screener.scoring.sentiment_overlay import sentiment_nudge
 
 ACTION_LADDER = ["SELL", "AVOID", "HOLD", "BUY", "STRONG BUY"]
 CYCLICAL_SECTORS = frozenset({"auto", "energy", "metals", "capital_goods"})
@@ -292,6 +293,7 @@ def assign_action(
     if cal.get("index_anchor", False):
         action = _apply_index_anchor(action, metrics, score)
     action = _confidence_downgrade(action, score.confidence, metrics)
+    action = sentiment_nudge(action, score, metrics)
     score.raw_recommendation = action
 
     final = action

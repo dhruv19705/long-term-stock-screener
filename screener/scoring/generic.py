@@ -14,6 +14,7 @@ from screener.scoring.factors import (
     soft_score_lower,
     weighted_mean,
 )
+from screener.scoring.sentiment_overlay import inject_sentiment
 from screener.scoring.growth import effective_profit_cagr, effective_revenue_cagr
 from screener.scoring.peer_stats import shrink_percentile
 from screener.scoring.action_matrix import assign_action
@@ -140,7 +141,7 @@ def score_generic_group(
         if "cashflow" in weights:
             parts["cashflow"] = cashflow
 
-        comp01, used = weighted_mean(parts, weights)
+        comp01, used = weighted_mean(*inject_sentiment(parts, weights, m))
         composite = comp01 * 100.0
         composite = apply_cyclical_composite_penalty(composite, m, model_sector, cyclical_sectors)
         composites[m.ticker] = composite

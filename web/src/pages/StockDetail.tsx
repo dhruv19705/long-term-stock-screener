@@ -4,6 +4,7 @@ import { Link, useParams } from "react-router-dom";
 import { fetchInterpret, fetchQuote, mergeQuotes } from "../api/client";
 import { AnalystQuestionCard } from "../components/AnalystQuestionCard";
 import { RecommendationBadge } from "../components/RecommendationBadge";
+import { SentimentCard } from "../components/SentimentCard";
 import { StockQuoteCard } from "../components/StockQuoteCard";
 import { ValuationBadge } from "../components/ValuationBadge";
 import { formatTicker, sectorLabel } from "../types/screen";
@@ -82,6 +83,8 @@ export default function StockDetail() {
         quote={mergeQuotes(quoteQuery.data, data.quote)}
         loading={quoteQuery.isLoading && !data.quote?.current_price}
       />
+
+      <SentimentCard ticker={data.ticker} initial={data.sentiment} />
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <div className="rounded-2xl bg-emerald-50/60 p-5 ring-1 ring-emerald-200/50">

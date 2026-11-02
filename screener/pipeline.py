@@ -19,6 +19,7 @@ from screener.models import (
 from screener.scoring.composite import score_universe
 from screener.scoring.growth import effective_revenue_cagr
 from screener.scoring.peer_stats import enrich_sector_relative_momentum
+from screener.sentiment import enrich_sentiment
 
 logger = logging.getLogger("screener.pipeline")
 
@@ -45,6 +46,9 @@ OUTPUT_COLUMNS = [
     "quality_grade",
     "peer_band",
     "peer_rank",
+    "news_sentiment",
+    "news_label",
+    "news_count",
     "data_source",
 ]
 
@@ -149,6 +153,7 @@ class ScreenState:
 
         self.metrics = valid
         enrich_sector_relative_momentum(valid)
+        enrich_sentiment(valid)
         self.scores = score_universe(valid)
         self.interps = interpret_universe(valid, self.scores)
         return self.to_dataframe()
@@ -184,6 +189,9 @@ class ScreenState:
                     "quality_grade": s.quality_grade,
                     "peer_band": s.peer_band,
                     "peer_rank": s.peer_rank,
+                    "news_sentiment": round(m.news_sentiment, 3) if m.news_sentiment is not None else None,
+                    "news_label": m.news_label,
+                    "news_count": m.news_count,
                     "data_source": m.data_source,
                 }
             )

@@ -77,6 +77,13 @@ class StockMetrics:
     rs_vs_nifty_pct: Optional[float] = None
     rs_vs_sector_pct: Optional[float] = None
 
+    # News sentiment (screener.sentiment) — None when no coverage / disabled
+    news_sentiment: Optional[float] = None  # shrunk polarity, -1..1
+    news_sentiment_factor: Optional[float] = None  # 0..1 composite input
+    news_count: int = 0
+    news_trend: Optional[float] = None  # last 7d minus 30d mean
+    news_label: Optional[str] = None
+
     price_history_rows: int = 0
     fetch_failed: bool = False
     data_source: str = "yfinance"

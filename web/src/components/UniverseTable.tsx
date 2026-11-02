@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { ScreenRow } from "../types/screen";
 import { REC_ORDER, formatTicker, recRank, sectorLabel } from "../types/screen";
 import { RecommendationBadge } from "./RecommendationBadge";
+import { SentimentLabel } from "./SentimentCard";
 import { ValuationBadge } from "./ValuationBadge";
 
 type Props = {
@@ -123,6 +124,7 @@ export function UniverseTable({ rows, isLoading, sectorFilter, showSector = true
                 <th className={`${thBase} px-5 text-left`}>Rating</th>
                 <th className={`${thBase} px-5 text-right`}>Score</th>
                 <th className={`${thBase} px-5 text-left`}>Valuation</th>
+                <th className={`${thBase} px-5 text-left`}>News</th>
                 <th className={`${thBase} pl-5 pr-6 text-right`}>Risk</th>
               </tr>
             </thead>
@@ -156,6 +158,9 @@ export function UniverseTable({ rows, isLoading, sectorFilter, showSector = true
                   </td>
                   <td className={`${tdBase} px-5`}>
                     <ValuationBadge value={row.valuation} />
+                  </td>
+                  <td className={`${tdBase} px-5`} title={row.news_sentiment != null ? `${row.news_sentiment.toFixed(2)} · ${row.news_count ?? 0} articles` : undefined}>
+                    {row.news_label ? <SentimentLabel label={row.news_label} /> : <span className="text-slate-400">—</span>}
                   </td>
                   <td className={`${tdBase} pl-5 pr-6 text-right tabular-nums text-slate-600`}>
                     {row.stock_risk_score != null ? row.stock_risk_score.toFixed(0) : "—"}

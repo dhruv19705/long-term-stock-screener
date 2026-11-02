@@ -10,3 +10,11 @@ pydantic
 jinja2
 pytest
 httpx
+requests
+python-dotenv
+# --- news sentiment (screener/sentiment) ---
+feedparser
+transformers
+# CPU-only torch is enough and much smaller:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+torch

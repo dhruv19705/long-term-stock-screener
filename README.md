@@ -79,6 +79,25 @@ Open http://localhost:5173 — Vite proxies `/api` → `:8000`.
 | `/sectors` | All-sector dashboard |
 | `/sectors/:sector` | Single-sector view |
 
+## News sentiment (FinBERT)
+
+Headlines from Google News RSS (India edition, no API key) are scored by
+[`ProsusAI/finbert`](https://huggingface.co/ProsusAI/finbert). Scoring runs locally on CPU, and the model downloads once (~440MB).
+Per-ticker scores are recency-weighted (3-day half-life) and shrunk toward neutral when coverage is thin. They then feed the screener as a **bounded overlay**:
+
+- a `sentiment` pillar worth ~7% of the composite (only when ≥3 articles; otherwise scoring is unchanged)
+- a one-notch action nudge on strong, well-covered news. With ≥6 articles, very negative news turns STRONG BUY/BUY into BUY/HOLD, and very positive news turns HOLD into BUY for grade A/B stocks that are not overvalued.
+
+```bash
+cp .env.example .env                      # toggles: SCREENER_SENTIMENT, SENTIMENT_FETCH_ON_SCREEN
+python cli.py sentiment INFY.NS --refresh # one ticker + headlines
+python cli.py sentiment all               # precompute cache for the universe (6h TTL)
+python scripts/sentiment_eval.py          # IC vs forward returns from logged history
+```
+
+Tunables live in `screener/config/sentiment.yaml`. By default screening reads only cached sentiment (`fetch_on_screen: false`), so run `cli.py sentiment all` daily (or set `SENTIMENT_FETCH_ON_SCREEN=1`).
+API: `GET /api/stock/{ticker}/sentiment[?refresh=true]`. `/interpret` and `/screen` also carry the sentiment fields.
+
 ## Tests
 
 ```bash
