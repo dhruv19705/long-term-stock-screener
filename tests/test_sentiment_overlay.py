@@ -36,10 +36,12 @@ def test_thin_coverage_ignored():
 
 
 def test_factor_weight_is_bounded():
-    # Factor 1.0 vs 0.6 baseline with 7% share -> +0.028 at most
-    got, used = weighted_mean(*inject_sentiment(PARTS, WEIGHTS, _m(0.9, 1.0, n=10)))
+    parts = {**PARTS, "momentum": None}
+    positive, used = weighted_mean(*inject_sentiment(parts, WEIGHTS, _m(0.9, 1.0, n=10)))
+    negative, _ = weighted_mean(*inject_sentiment(parts, WEIGHTS, _m(-0.9, 0.0, n=10)))
     assert used["sentiment"] == 1.0
-    assert got == pytest.approx(0.6 * 0.93 + 1.0 * 0.07, abs=1e-6)
+    assert positive == pytest.approx(0.6 * 0.80 + 0.20)
+    assert negative == pytest.approx(0.6 * 0.80)
 
 
 def test_disabled_is_noop(monkeypatch):

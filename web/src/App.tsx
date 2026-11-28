@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout";
 import AllSectorsDashboard from "./pages/AllSectorsDashboard";
 import NiftyBenchmarkPage from "./pages/NiftyBenchmarkPage";
+import NewsPage from "./pages/NewsPage";
 import Questionnaire from "./pages/Questionnaire";
 import Recommendations from "./pages/Recommendations";
 import SectorDashboard from "./pages/SectorDashboard";
@@ -27,6 +28,7 @@ export default function App() {
             <Route path="sectors/:sector" element={<SectorDashboard />} />
             <Route path="sector-ranking" element={<SectorRankingPage />} />
             <Route path="nifty-benchmark" element={<NiftyBenchmarkPage />} />
+            <Route path="news" element={<NewsPage />} />
             <Route path="banking" element={<Navigate to="/sectors/banking" replace />} />
             <Route path="it" element={<Navigate to="/sectors/it" replace />} />
             <Route path="stock/:ticker" element={<StockDetail />} />

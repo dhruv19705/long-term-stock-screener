@@ -78,12 +78,12 @@ def strip_publisher(title: str) -> str:
 
 
 def normalize_title(title: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", strip_publisher(title).lower()).strip()
+    return re.sub(r"[\W_]+", " ", strip_publisher(title).casefold()).strip()
 
 
 def parse_feed(
     content,
-    ticker: str,
+    ticker: Optional[str],
     query: str,
     lookback_days: int = 30,
     max_articles: int = 30,
@@ -94,7 +94,7 @@ def parse_feed(
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=lookback_days)
     feed = feedparser.parse(content)
-    tokens = relevance_tokens(ticker, query)
+    tokens = relevance_tokens(ticker, query) if ticker else None
     seen: set = set()
     out: List[NewsArticle] = []
     for e in feed.entries:
@@ -107,7 +107,7 @@ def parse_feed(
             if published < cutoff:
                 continue
         headline = strip_publisher(raw_title)
-        if not is_relevant(headline, tokens):
+        if tokens is not None and not is_relevant(headline, tokens):
             continue
         key = normalize_title(headline)
         if key in seen:

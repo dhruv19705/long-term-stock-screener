@@ -85,7 +85,7 @@ Headlines from Google News RSS (India edition, no API key) are scored by
 [`ProsusAI/finbert`](https://huggingface.co/ProsusAI/finbert). Scoring runs locally on CPU, and the model downloads once (~440MB).
 Per-ticker scores are recency-weighted (3-day half-life) and shrunk toward neutral when coverage is thin. They then feed the screener as a **bounded overlay**:
 
-- a `sentiment` pillar worth ~7% of the composite (only when ≥3 articles; otherwise scoring is unchanged)
+- a `sentiment` pillar worth 20% of the composite when at least three headlines qualify
 - a one-notch action nudge on strong, well-covered news. With ≥6 articles, very negative news turns STRONG BUY/BUY into BUY/HOLD, and very positive news turns HOLD into BUY for grade A/B stocks that are not overvalued.
 
 ```bash
@@ -95,7 +95,9 @@ python cli.py sentiment all               # precompute cache for the universe (6
 python scripts/sentiment_eval.py          # IC vs forward returns from logged history
 ```
 
-Tunables live in `screener/config/sentiment.yaml`. By default screening reads only cached sentiment (`fetch_on_screen: false`), so run `cli.py sentiment all` daily (or set `SENTIMENT_FETCH_ON_SCREEN=1`).
+Tunables live in `screener/config/sentiment.yaml`. Screening fetches and scores headlines when the six-hour cache is missing or stale. The first full screen takes longer while this cache fills. Set `SENTIMENT_FETCH_ON_SCREEN=0` to use cached sentiment only.
+
+The **News** tab shows regional business headlines through an interactive globe and supports stock ticker or company-name search.
 API: `GET /api/stock/{ticker}/sentiment[?refresh=true]`. `/interpret` and `/screen` also carry the sentiment fields.
 
 ## Tests

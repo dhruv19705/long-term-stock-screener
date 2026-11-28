@@ -22,6 +22,11 @@ export default function UniversePage() {
             ? `${screen.data.count} stocks ranked by rating and composite score.`
             : "Loading the full screened universe…"}
         </p>
+        {screen.isPending && (
+          <p className="mt-1 text-sm text-slate-500">
+            The first run can take several minutes while FinBERT builds the news cache.
+          </p>
+        )}
       </div>
 
       {rows.length > 0 && (

@@ -3,6 +3,34 @@ import type { ScreenRow } from "../types/screen";
 
 const api = axios.create({ baseURL: "/api" });
 
+export type NewsRegion = {
+  id: string;
+  name: string;
+  market: string;
+  lat: number;
+  lon: number;
+};
+
+export type NewsFeed = {
+  title: string;
+  market?: string;
+  ticker?: string | null;
+  articles: { title: string; source: string | null; published: string | null; link: string }[];
+};
+
+export async function fetchNewsRegions(signal?: AbortSignal) {
+  const { data } = await api.get<NewsRegion[]>("/news/regions", { signal });
+  return data;
+}
+
+export async function fetchNews(region: string, query: string, signal?: AbortSignal) {
+  const { data } = await api.get<NewsFeed>(
+    query ? "/news/search" : `/news/regions/${encodeURIComponent(region)}`,
+    { params: query ? { q: query } : undefined, signal },
+  );
+  return data;
+}
+
 export type RiskProfile = {
   id: string;
   label: string;

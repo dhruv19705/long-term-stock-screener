@@ -4,7 +4,7 @@
 enabled: true
 # true  -> screening fetches/scores news for tickers whose cache is stale (slow first run)
 # false -> screening only reads cached aggregates; precompute with `python cli.py sentiment all`
-fetch_on_screen: false
+fetch_on_screen: true
 
 provider: google_rss
 model_name: ProsusAI/finbert
@@ -28,7 +28,7 @@ label_threshold: 0.15  # |shrunk score| above this -> Positive / Negative
 
 # Composite factor (0..1) blended into every sector model via weighted_mean
 min_articles: 3
-composite_weight: 0.07
+composite_weight: 0.20
 
 # One-notch action nudge, only on strong, well-covered news
 nudge:

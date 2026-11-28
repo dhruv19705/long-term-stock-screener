@@ -1,7 +1,8 @@
-"""Bounded news-sentiment overlay: a small composite factor plus a one-notch action nudge."""
+"""Bounded news-sentiment pillar and one-notch action nudge."""
 
 from __future__ import annotations
 
+from math import isfinite
 from typing import Dict, Optional, Tuple
 
 from screener.models import ScoreResult, StockMetrics
@@ -27,15 +28,19 @@ def inject_sentiment(
     count = int(getattr(m, "news_count", 0) or 0)
     if factor is None or count < int(cfg.get("min_articles", 3)):
         return parts, weights
-    w = float(cfg.get("composite_weight", 0.07))
-    if w <= 0:
+    w = float(cfg.get("composite_weight", 0.20))
+    if not 0 < w < 1:
+        return parts, weights
+    base = sum(
+        weight for key, weight in weights.items()
+        if (value := parts.get(key)) is not None and isfinite(value)
+    )
+    if base <= 0:
         return parts, weights
     parts = dict(parts)
     weights = dict(weights)
     parts["sentiment"] = float(factor)
-    # Express the weight as a share of the existing pillar total
-    base = sum(v for v in weights.values() if v)
-    weights["sentiment"] = w * base / max(1e-9, 1.0 - w)
+    weights["sentiment"] = w * base / (1.0 - w)
     return parts, weights
 
 

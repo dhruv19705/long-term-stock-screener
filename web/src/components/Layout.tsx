@@ -37,6 +37,9 @@ export function Layout() {
             <NavLink to="/nifty-benchmark" className={linkClass}>
               Nifty 50
             </NavLink>
+            <NavLink to="/news" className={linkClass}>
+              News
+            </NavLink>
             <NavLink to="/recommendations" className={linkClass}>
               For you
             </NavLink>

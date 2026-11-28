@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import logging
+from threading import Lock
+from time import monotonic
 from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.benchmark import benchmark_summary, invalidate_benchmark_cache
+from api.news import router as news_router
 from api.schemas import (
     AnswersRequest,
     QuestionnaireResponse,
@@ -21,6 +24,7 @@ from screener.interpret.questionnaire import profile_from_answers, questionnaire
 from screener.models import RiskProfile
 from screener.pipeline import STATE
 from screener.sentiment import apply_to_metrics, get_ticker_sentiment, sentiment_enabled
+from screener.sentiment.settings import sentiment_settings
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("api")
@@ -28,6 +32,7 @@ logger = logging.getLogger("api")
 VALID_SECTORS = list(FILTER_TO_BUCKETS.keys())
 
 app = FastAPI(title="Full Universe Stock Screener", version="2.0.0")
+app.include_router(news_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -37,9 +42,20 @@ app.add_middleware(
 )
 
 
+_screen_lock = Lock()
+_sentiment_expires_at = 0.0
+
+
 def _ensure_screen(sector_filter: str = "all", refresh: bool = False) -> None:
-    if refresh or not STATE.scores or STATE.last_filter != sector_filter:
-        STATE.run(sector_filter=sector_filter, refresh=refresh)
+    global _sentiment_expires_at
+    with _screen_lock:
+        cfg = sentiment_settings()
+        auto_fetch = cfg.get("enabled") and cfg.get("fetch_on_screen")
+        sentiment_stale = auto_fetch and monotonic() >= _sentiment_expires_at
+        if refresh or sentiment_stale or not STATE.scores or STATE.last_filter != sector_filter:
+            STATE.run(sector_filter=sector_filter, refresh=refresh)
+            _sentiment_expires_at = monotonic() + float(cfg.get("cache_ttl_hours", 6)) * 3600
+            invalidate_benchmark_cache()
 
 
 @app.get("/api/health")

@@ -37,3 +37,10 @@ def test_parse_filters_dedupes_and_drops_old():
     assert titles == ["Infosys beats Q2 estimates, raises guidance"]  # dup + irrelevant + stale removed
     assert arts[0].source == "Economic Times"
     assert arts[0].published.tzinfo is not None
+
+
+def test_regional_headlines_keep_distinct_non_latin_titles():
+    content = FEED.replace("Infosys beats Q2 estimates, raises guidance", "東京株式市場")
+    content = content.replace("Sensex ends flat as IT stocks mixed", "円高が進行")
+    articles = parse_feed(content, None, "日本 株式市場", lookback_days=3, now=NOW)
+    assert [article.title for article in articles] == ["円高が進行", "東京株式市場"]
