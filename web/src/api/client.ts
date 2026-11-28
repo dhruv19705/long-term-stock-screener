@@ -117,7 +117,33 @@ export type Interpretation = {
   red_flag: boolean;
   hard_gate_fail: boolean;
   risk_flags?: string[];
+  data_quality_flags?: string[];
   quote?: QuoteSnapshot | null;
+  sentiment?: Sentiment | null;
+};
+
+export type SentimentHeadline = {
+  title: string;
+  source?: string | null;
+  link?: string | null;
+  published?: string | null;
+  score: number;
+};
+
+export type Sentiment = {
+  ticker?: string;
+  score: number | null;
+  shrunk: number | null;
+  factor: number | null;
+  trend: number | null;
+  label: string;
+  count: number;
+  positive: number;
+  negative: number;
+  neutral: number;
+  headlines: SentimentHeadline[];
+  as_of?: string;
+  provider?: string;
 };
 
 export type SectorBucket = {
@@ -231,6 +257,13 @@ export async function fetchSectorSummary(sector: string) {
 export async function fetchInterpret(ticker: string) {
   const { data } = await api.get(`/stock/${encodeURIComponent(ticker)}/interpret`);
   return data as Interpretation;
+}
+
+export async function fetchSentiment(ticker: string, refresh = false) {
+  const { data } = await api.get(`/stock/${encodeURIComponent(ticker)}/sentiment`, {
+    params: refresh ? { refresh: true } : undefined,
+  });
+  return data as Sentiment;
 }
 
 export async function fetchQuote(ticker: string) {

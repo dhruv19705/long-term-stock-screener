@@ -1,0 +1,55 @@
+# News sentiment overlay (FinBERT on Google News RSS headlines).
+# Env vars in .env override: SCREENER_SENTIMENT, SENTIMENT_FETCH_ON_SCREEN, SENTIMENT_MODEL.
+
+enabled: true
+# true  -> screening fetches/scores news for tickers whose cache is stale (slow first run)
+# false -> screening only reads cached aggregates; precompute with `python cli.py sentiment all`
+fetch_on_screen: false
+
+provider: google_rss
+model_name: ProsusAI/finbert
+batch_size: 32
+max_tokens: 64
+
+cache_dir: .cache/sentiment
+cache_ttl_hours: 6
+
+lookback_days: 30
+recent_days: 7
+half_life_days: 3.0
+max_articles: 60
+max_workers: 6
+request_delay_s: 0.3
+request_timeout_s: 10
+
+# Aggregation
+shrink_k: 5            # factor shrinks toward neutral when coverage is thin: n / (n + k)
+label_threshold: 0.15  # |shrunk score| above this -> Positive / Negative
+
+# Composite factor (0..1) blended into every sector model via weighted_mean
+min_articles: 3
+composite_weight: 0.07
+
+# One-notch action nudge, only on strong, well-covered news
+nudge:
+  enabled: true
+  min_articles: 6
+  negative_threshold: -0.45
+  positive_threshold: 0.45
+
+# Optional search query per ticker (for ambiguous or abbreviated names)
+query_overrides:
+  M&M.NS: "Mahindra & Mahindra"
+  ITC.NS: "ITC Ltd"
+  LT.NS: "Larsen & Toubro"
+  SBIN.NS: "State Bank of India"
+  HDFCBANK.NS: "HDFC Bank"
+  ICICIBANK.NS: "ICICI Bank"
+  TCS.NS: "Tata Consultancy Services"
+  INFY.NS: "Infosys"
+  MAXFIN.NS: "Max Financial Services"
+  ICICIPRULI.NS: "ICICI Prudential Life"
+  ICICIGI.NS: "ICICI Lombard"
+  GICRE.NS: "GIC Re"
+  BAJFINANCE.NS: "Bajaj Finance"
+  BAJAJFINSV.NS: "Bajaj Finserv"

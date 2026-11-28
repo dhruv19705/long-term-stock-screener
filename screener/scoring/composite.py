@@ -36,6 +36,7 @@ from screener.scoring.generic import score_generic_group
 from screener.scoring.growth import effective_profit_cagr, effective_revenue_cagr
 from screener.scoring.peer_stats import shrink_percentile
 from screener.scoring.action_matrix import assign_action
+from screener.scoring.sentiment_overlay import inject_sentiment
 
 
 def _effective_peg(m: StockMetrics) -> Optional[float]:
@@ -130,7 +131,7 @@ def _score_banking(peers: List[StockMetrics], weights: Dict[str, float]) -> Dict
             risk_pen = 0.5
 
         parts = {"asset_quality": aq, "franchise": franchise, "valuation": val_score, "momentum": mom, "risk_penalty": risk_pen}
-        comp01, used = weighted_mean(parts, weights)
+        comp01, used = weighted_mean(*inject_sentiment(parts, weights, m))
         composite = comp01 * 100.0
         b_comp = banking_field_completeness(m)
         composite = apply_composite_completeness_penalty(composite, b_comp)
@@ -236,7 +237,7 @@ def _score_insurance(peers: List[StockMetrics], weights: Dict[str, float]) -> Di
             "momentum": mom,
             "risk_penalty": risk_pen,
         }
-        comp01, used = weighted_mean(parts, weights)
+        comp01, used = weighted_mean(*inject_sentiment(parts, weights, m))
         composite = comp01 * 100.0
         composites[m.ticker] = composite
 
@@ -333,7 +334,7 @@ def _score_it(peers: List[StockMetrics], weights: Dict[str, float]) -> Dict[str,
             "risk_penalty": weights.get("risk_penalty", 0.10),
         }
         parts = {"margin_quality": margin_q, "growth": growth, "valuation": val, "momentum": mom, "risk_penalty": risk_pen}
-        comp01, used = weighted_mean(parts, w)
+        comp01, used = weighted_mean(*inject_sentiment(parts, w, m))
         composite = comp01 * 100.0
         composites[m.ticker] = composite
         fund = _avg_scores({"mq": margin_q, "g": growth}) or 0.0

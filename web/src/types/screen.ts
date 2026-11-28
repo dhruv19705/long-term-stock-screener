@@ -21,6 +21,9 @@ export type ScreenRow = {
   quality_grade?: string;
   peer_band?: string;
   peer_rank?: number | null;
+  news_sentiment?: number | null;
+  news_label?: string | null;
+  news_count?: number | null;
   data_source?: string;
 };
 

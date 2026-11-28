@@ -20,6 +20,7 @@ from screener.data.quote import fetch_quote, snapshot_from_metrics
 from screener.interpret.questionnaire import profile_from_answers, questionnaire_payload, preview_from_answers
 from screener.models import RiskProfile
 from screener.pipeline import STATE
+from screener.sentiment import apply_to_metrics, get_ticker_sentiment, sentiment_enabled
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("api")
@@ -186,7 +187,37 @@ def interpret(ticker: str) -> Any:
         raise HTTPException(404, f"Ticker {ticker} not in screened universe")
     payload = interp.to_dict()
     payload["quote"] = _quote_for(t)
+    payload["sentiment"] = _cached_sentiment(t)
     return payload
+
+
+def _cached_sentiment(ticker: str) -> Optional[Dict[str, Any]]:
+    """Cached aggregate only — never blocks /interpret on a news fetch."""
+    if not sentiment_enabled():
+        return None
+    from screener.sentiment.store import get_ticker_aggregate
+
+    return get_ticker_aggregate(ticker, ignore_ttl=True)
+
+
+@app.get("/api/stock/{ticker}/sentiment")
+def stock_sentiment(ticker: str, refresh: bool = Query(False)) -> Any:
+    """News sentiment (FinBERT on Google News headlines). Fetches on cache miss or refresh."""
+    if not sentiment_enabled():
+        raise HTTPException(503, "Sentiment disabled (SCREENER_SENTIMENT=0)")
+    _ensure_screen(sector_filter="all")
+    t = _resolve_universe_ticker(ticker)
+    if t is None:
+        raise HTTPException(404, f"Ticker {ticker} not in screened universe")
+    m = STATE.metrics.get(t)
+    try:
+        agg = get_ticker_sentiment(t, company_name=m.company_name if m else None, refresh=refresh)
+    except Exception as e:
+        logger.warning("Sentiment failed %s: %s", t, e)
+        raise HTTPException(502, f"Sentiment unavailable: {e}")
+    if m is not None:
+        apply_to_metrics(m, agg)
+    return agg
 
 
 @app.get("/api/quote", response_model=QuoteResponse)
